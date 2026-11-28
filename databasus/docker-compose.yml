@@ -1,6 +1,6 @@
 services:
   databasus:
-    image: databasus/databasus:v3.72.0
+    image: databasus/databasus:v3.73.1
     container_name: databasus
     restart: unless-stopped
     environment:
