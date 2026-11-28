@@ -1,0 +1,20 @@
+services:
+  haproxy:
+    image: haproxy:3.4-alpine
+    container_name: haproxy
+    restart: unless-stopped
+    ports:
+      # 避开宿主机已占用的 80/443 (Traefik)，用于独立测试 HTTP 反代
+      - "8080:80"
+      # Stats 监控面板 (/stats)、Prometheus 指标 (/metrics) 与健康检查 (/healthz)
+      - "8404:8404"
+    environment:
+      - TZ=${TIMEZONE:-Asia/Shanghai}
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8404/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s

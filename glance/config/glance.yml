@@ -1,0 +1,98 @@
+# ==============================================================================
+# Glance 主配置文件 (模块化拆分: glance.yml -> bookmarks.yml / services*.yml)
+# 官方文档: https://github.com/glanceapp/glance/blob/main/docs/configuration.md
+# ==============================================================================
+
+server:
+  port: 8080
+  proxied: true
+
+theme:
+  # 采用 Zinc Dark 视觉风格，并提供浅色预设切换
+  background-color: 240 10 9
+  contrast-multiplier: 1.15
+  primary-color: 217 91 60
+  positive-color: 142 71 45
+  negative-color: 0 84 60
+  presets:
+    zinc-light:
+      light: true
+      background-color: 240 5 96
+      contrast-multiplier: 1.1
+      primary-color: 217 91 52
+      positive-color: 142 71 38
+      negative-color: 0 72 51
+
+pages:
+  # ----------------------------------------------------------------------------
+  # 页面 1: 服务导航与宿主机概览 (方案 A: small + full + full 三栏平铺布局)
+  # ----------------------------------------------------------------------------
+  - name: 服务导航
+    slug: home
+    width: wide
+    columns:
+      # 左栏 (300px): 时钟、天气、宿主机状态、常用技术文档书签
+      - size: small
+        widgets:
+          - type: clock
+            hour-format: 24h
+            timezones:
+              - timezone: Asia/Shanghai
+                label: 本地 (CST)
+              - timezone: UTC
+                label: UTC
+
+          - type: weather
+            location: Dongguan, China
+            units: metric
+            hour-format: 24h
+
+          - type: server-stats
+            servers:
+              - type: local
+                name: Docker Host
+                hide-mountpoints-by-default: true
+                mountpoints:
+                  "/":
+                    hide: false
+
+          - $include: bookmarks.yml
+
+      # 中栏 (主视图左): 全局搜索 + 网关安全 + 统一观测运维
+      - size: full
+        widgets:
+          - type: search
+            autofocus: true
+            search-engine: duckduckgo
+            bangs:
+              - title: GitHub
+                shortcut: "!gh"
+                url: https://github.com/search?q={QUERY}
+              - title: Docker Hub
+                shortcut: "!dh"
+                url: https://hub.docker.com/search?q={QUERY}
+              - title: Traefik Docs
+                shortcut: "!tf"
+                url: https://doc.traefik.io/traefik/search/?q={QUERY}
+
+          - $include: services.yml
+
+      # 右栏 (主视图右): 存储检索 + 实时队列 + 按需扩展服务入口
+      - size: full
+        widgets:
+          - $include: services-data.yml
+
+  # ----------------------------------------------------------------------------
+  # 页面 2: Docker 容器运行时总览 (自动感知含数据库/中间件在内的全部容器)
+  # ----------------------------------------------------------------------------
+  - name: 容器运维
+    slug: containers
+    width: wide
+    columns:
+      - size: full
+        widgets:
+          - type: docker-containers
+            title: 全部容器状态
+            hide-by-default: false
+            format-container-names: true
+            sock-path: /var/run/docker.sock

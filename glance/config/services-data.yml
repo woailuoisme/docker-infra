@@ -1,0 +1,62 @@
+# ==============================================================================
+# Glance 存储、队列与按需扩展服务 (右栏 full)
+# 说明:
+#   - 常驻核心服务使用 monitor 默认样式展示图标、延迟与健康状态
+#   - docker-compose.yml 中默认注释的可选服务放在 bookmarks 中，避免长期红标告警
+# ==============================================================================
+- type: monitor
+  title: 存储与检索
+  cache: 1m
+  sites:
+    - title: Garage S3
+      icon: sh:garage
+      url: https://storage-ui.${SITE_ADDRESS}
+      check-url: http://garage-webui:3909
+
+    - title: InfluxDB 3
+      icon: di:influxdb
+      url: https://influx.${SITE_ADDRESS}
+      check-url: http://influxdb:8181/ping
+
+    - title: Meilisearch
+      icon: di:meilisearch
+      url: https://search.${SITE_ADDRESS}
+      check-url: http://meilisearch:7700/health
+
+    - title: imgproxy
+      icon: mdi:image-auto-adjust
+      url: https://img.${SITE_ADDRESS}
+      check-url: http://imgproxy:8080/health
+
+- type: monitor
+  title: 实时通信与队列
+  cache: 1m
+  sites:
+    - title: Centrifugo
+      icon: mdi:broadcast
+      url: https://realtime.${SITE_ADDRESS}/admin
+      check-url: http://centrifugo:8000/health
+
+    - title: Asynqmon
+      icon: mdi:tray-full
+      url: https://queue.${SITE_ADDRESS}
+      check-url: http://asynqmon:8080
+
+- type: bookmarks
+  title: 按需扩展服务 (当前未启用)
+  groups:
+    - title: 可选观测与工作流
+      color: 240 5 55
+      links:
+        - title: Grafana
+          icon: di:grafana
+          url: https://grafana.${SITE_ADDRESS}
+          description: 时序数据看板 (取消注释 grafana 后启用)
+        - title: Temporal
+          icon: si:temporal
+          url: https://workflow.${SITE_ADDRESS}
+          description: 持久化工作流引擎 (按需启动)
+        - title: Umami
+          icon: sh:umami
+          url: https://analytics.${SITE_ADDRESS}
+          description: 轻量网站统计分析 (按需启动)

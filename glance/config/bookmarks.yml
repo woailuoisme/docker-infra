@@ -1,0 +1,41 @@
+# ==============================================================================
+# Glance 常用技术文档与平台书签导航配置
+# ==============================================================================
+- type: bookmarks
+  title: 常用文档与平台
+  groups:
+    - title: 云原生与网关
+      color: 217 91 60
+      links:
+        - title: Traefik
+          icon: si:traefikproxy
+          url: https://doc.traefik.io/traefik/
+        - title: Docker
+          icon: si:docker
+          url: https://docs.docker.com/
+        - title: Authelia
+          icon: sh:authelia
+          url: https://www.authelia.com/overview/prologue/introduction/
+
+    - title: 数据与可观测性
+      color: 142 71 45
+      links:
+        - title: PostgreSQL
+          icon: si:postgresql
+          url: https://www.postgresql.org/docs/
+        - title: OpenObserve
+          icon: sh:openobserve
+          url: https://openobserve.ai/docs/
+        - title: Beszel
+          icon: sh:beszel
+          url: https://beszel.dev/
+
+    - title: 开发者平台
+      color: 262 83 68
+      links:
+        - title: GitHub
+          icon: si:github
+          url: https://github.com/
+        - title: Docker Hub
+          icon: si:docker
+          url: https://hub.docker.com/

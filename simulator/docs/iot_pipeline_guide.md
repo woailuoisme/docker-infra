@@ -34,16 +34,15 @@ flowchart TD
 
     subgraph G["5. 边缘网关与可观测看板"]
         TR["Traefik (https://influx.test.local)"]
-        HP["Homepage 统一门户"]
-        GT["Gatus 自动化健康拨测"]
+        GL["Glance 统一门户"]
     end
 
     S1 & S2 & S3 -->|v1/vm/+/telemetry<br/>v1/vm/+/events<br/>v1/vm/+/status| M1
     M1 -->|MQTT 订阅| T1
     T2 -->|Line Protocol / v3 API| IC
     TR --> IU
-    HP --> IU
-    GT -->|/ping| IC
+    GL --> IU
+    GL -->|/ping| IC
 ```
 
 ---
@@ -136,11 +135,8 @@ INFLUXDB_TOKEN=apiv3_zXwIQ_nNIx-XsUN858t6lBQGkZ2tZljUdZA0TzpLp_0GJh6r6BaxnCddiaX
      LIMIT 20;
      ```
 
-2. **Homepage 运维导航面板**:
-   - 访问 `https://home.test.local`，在“存储与数据库”中可见 **InfluxDB 3**，在“通信与工作流”中可见 **Mosquitto** 与 **Telegraf**。
-
-3. **Gatus 服务健康监控**:
-   - 访问 `https://status.test.local`，可实时查看 InfluxDB 3、Mosquitto 等端点的可用性统计。
+2. **Glance 运维导航面板与健康监控**:
+   - 访问 `https://home.test.local`（或 `https://glance.test.local`），在「存储与检索」分组中可见 **InfluxDB 3** 的实时 `/ping` 延迟与健康状态；在「容器运维」页可查看 **Mosquitto** 与 **Telegraf** 容器状态。
 
 ---
 

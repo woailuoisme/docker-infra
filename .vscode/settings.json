@@ -47,10 +47,6 @@
       ".github/workflows/*.yaml"
     ]
   },
-  "yaml.disableSchemaDetection": [
-    "**/homepage/config/*.yaml",
-    "**/homepage/config/*.yml"
-  ],
 
 
   // ==========================================

@@ -45,12 +45,11 @@ include:
   - beszel-agent/docker-compose.yml        # Beszel Agent 宿主机指标采集探针
   - arcane/docker-compose.yml
   - databasus/docker-compose.yml           # Databasus 数据库备份恢复 (postgres → garage S3)
-  # - gatus/docker-compose.yml               # Gatus 自动化服务健康检查与状态页看板
   # - umami/docker-compose.yml               # Umami 现代化轻量网站分析与用户行为洞察平台
   # - grafana/docker-compose.yml             # Grafana 13.x 统一时序数据监控、Arrow Flight SQL 与 IoT 看板平台
 
   # --- 7. 统一导航与管理门户 (Portals & Navigation) ---
-  - homepage/docker-compose.yml            # Homepage 统一运维与服务导航面板
+  - glance/docker-compose.yml              # Glance 极简高性能服务导航与运维面板
 
   # --- 8. 业务应用与微服务 (Applications & Services) ---
   # - app/docker-compose.yml                 # bgin-api 核心业务服务与异步工作流

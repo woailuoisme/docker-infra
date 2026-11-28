@@ -1,0 +1,52 @@
+# ==============================================================================
+# Glance 核心网关与可观测性服务 (中栏 full: 去掉 group 与 compact 以平铺并显示图标)
+# 约定: url 指向 Traefik 对外 HTTPS 域名; check-url 走容器内网直连探活
+# ==============================================================================
+- type: monitor
+  title: 网关与安全
+  cache: 1m
+  sites:
+    - title: Traefik
+      icon: di:traefik
+      url: https://gateway.${SITE_ADDRESS}/dashboard/
+      check-url: http://traefik:8080/ping
+
+    - title: Authelia
+      icon: di:authelia
+      url: https://auth.${SITE_ADDRESS}
+      check-url: http://authelia:9091/api/health
+
+    - title: OpenBao
+      icon: si:vault
+      url: https://bao.${SITE_ADDRESS}
+      check-url: http://openbao:8200/v1/sys/health
+      alt-status-codes:
+        - 429
+        - 472
+        - 473
+        - 501
+        - 503
+
+    - title: Glance
+      icon: sh:glance
+      url: https://home.${SITE_ADDRESS}
+      check-url: http://127.0.0.1:8080
+
+- type: monitor
+  title: 统一观测与运维
+  cache: 1m
+  sites:
+    - title: Beszel
+      icon: sh:beszel
+      url: https://beszel.${SITE_ADDRESS}
+      check-url: http://beszel:8090/api/health
+
+    - title: Dozzle
+      icon: di:dozzle
+      url: https://logs.${SITE_ADDRESS}
+      check-url: http://dozzle:8080/healthcheck
+
+    - title: OpenObserve
+      icon: sh:openobserve
+      url: https://observe.${SITE_ADDRESS}
+      check-url: http://openobserve:5080/healthz
