@@ -1,0 +1,25 @@
+services:
+  chhoto-url:
+    image: ghcr.io/sintan1729/chhoto-url:7.11
+    container_name: chhoto-url
+    restart: unless-stopped
+    ports:
+      - "4567:4567"
+    environment:
+      - CHHOTO_DB_URL=/data/urls.sqlite
+      - CHHOTO_SQLITE_USE_WAL_MODE=True
+      - CHHOTO_PASSWORD=${CHHOTO_PASSWORD}
+      - CHHOTO_EXIT_ON_NO_AUTH=True
+      - CHHOTO_REDIRECT_METHOD=TEMPORARY
+      - CHHOTO_TRY_LONGER_SLUG=True
+      - CHHOTO_SITE_URL=${CHHOTO_SITE_URL:-http://localhost:4567}
+      - TZ=${TIMEZONE:-Asia/Shanghai}
+    volumes:
+      - ${DATA_PATH}chhoto-url:/data
+    networks:
+      - backend
+
+networks:
+  backend:
+    name: backend
+

@@ -21,7 +21,7 @@ include:
   - pgbouncer/docker-compose.yml
   - valkey/docker-compose.yml              # Valkey 8.0 高性能内存键值缓存与分布式锁
   - garage/docker-compose.yml              # Garage 轻量级分布式 S3 对象存储与 WebUI 控制台
-  - qdrant/docker-compose.yml              # Qdrant 向量数据库与相似度检索
+  # - qdrant/docker-compose.yml              # Qdrant 向量数据库与相似度检索
   # - surrealdb/docker-compose.yml           # SurrealDB 多模型数据库 (文档/图/时序)
   # - falkordb/docker-compose.yml            # FalkorDB 图数据库与 Redis 协议查询
 
@@ -43,7 +43,7 @@ include:
   - dozzle/docker-compose.yml              # Dozzle 容器运行状态与流式日志实时查看面板
   - beszel/docker-compose.yml              # Beszel 轻量级现代化服务器与容器硬件指标看板
   - beszel-agent/docker-compose.yml        # Beszel Agent 宿主机指标采集探针
-  - arcane/docker-compose.yml
+  # - arcane/docker-compose.yml
   - databasus/docker-compose.yml           # Databasus 数据库备份恢复 (postgres → garage S3)
   # - umami/docker-compose.yml               # Umami 现代化轻量网站分析与用户行为洞察平台
   # - grafana/docker-compose.yml             # Grafana 13.x 统一时序数据监控、Arrow Flight SQL 与 IoT 看板平台
@@ -55,6 +55,7 @@ include:
   # - app/docker-compose.yml                 # bgin-api 核心业务服务与异步工作流
   # - convex/docker-compose.yml              # Convex 全栈后端与实时数据同步引擎
   # - pocketbase/docker-compose.yml          # PocketBase 单文件后端 (SQLite + 认证 + 实时订阅)
+  # - chhoto-url/docker-compose.yml       # Chhoto URL 轻量自托管短链服务
 
   # --- 9. 物联网、时序数据与设备模拟 (IoT & Time-Series Stack) ---
   - influxdb/docker-compose.yml            # InfluxDB 3 Apache Arrow 列式时序引擎与 Web 控制台
