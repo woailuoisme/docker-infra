@@ -1,7 +1,7 @@
 services:
   dozzle:
     container_name: dozzle
-    image: amir20/dozzle:v11.5-alpine
+    image: amir20/dozzle:v11.6-alpine
     restart: unless-stopped
     ports:
       # 默认仅绑定本地回环 127.0.0.1，由反向代理统一暴露并受 Authelia / SSO 双重保护
@@ -11,7 +11,6 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ${DATA_PATH}/dozzle:/data
     environment:
-      # 认证鉴权下沉至网关层 (Authelia SSO)，容器内部精简免配置
       DOZZLE_ENABLE_ACTIONS: true
       DOZZLE_ENABLE_SHELL: true
       DOZZLE_NO_ANALYTICS: true

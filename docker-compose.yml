@@ -13,7 +13,7 @@ include:
   # --- 2. 安全合规与入侵防御 (Security & Compliance) ---
   - crowdsec/docker-compose.yml            # CrowdSec 行为分析、恶意 IP 自动化封禁与 AppSec WAF
   - authelia/docker-compose.yml            # Authelia 2FA / SSO 单点登录与 Web 前置鉴权代理
-  - open-bao/docker-compose.yml            # OpenBao 安全凭据、KV v2 核心机密引擎与 AppRole 访问控制
+  # - open-bao/docker-compose.yml            # OpenBao 安全凭据、KV v2 核心机密引擎与 AppRole 访问控制
 
   # --- 3. 核心持久化与数据库 (Databases & Storage) ---
   - postgres/docker-compose.prd.yml # PostgreSQL 18 + pgvector + PostGIS 核心多模数据库
