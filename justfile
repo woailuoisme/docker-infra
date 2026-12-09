@@ -61,8 +61,8 @@ build service="":
 [group: 'quality']
 lint:
     {{compose}} config --quiet
-    hadolint postgres/Dockerfile dnsmasq/Dockerfile simulator/Dockerfile
-    find scripts/ postgres/docker-entrypoint-initdb.d/ -name "*.sh" -exec shellcheck {} +
+    hadolint postgres18/Dockerfile dnsmasq/Dockerfile simulator/Dockerfile
+    find scripts/ postgres18/docker-entrypoint-initdb.d/ -name "*.sh" -exec shellcheck {} +
     actionlint
     rumdl check
 
@@ -74,7 +74,7 @@ lint-compose:
 # 格式化脚本与文档
 [group: 'quality']
 fmt:
-    find scripts/ postgres/docker-entrypoint-initdb.d/ -name "*.sh" -exec shfmt -w {} +
+    find scripts/ postgres18/docker-entrypoint-initdb.d/ -name "*.sh" -exec shfmt -w {} +
     rumdl fmt
 
 # 渲染 Garage S3 配置文件 (根据 .env 自动生成 garage.toml)

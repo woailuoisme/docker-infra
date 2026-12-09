@@ -3,8 +3,8 @@ name: Build and Push Docker Images
 on:
   workflow_dispatch:
     inputs:
-      postgres:
-        description: "Build & Push postgres (18-trixie)"
+      postgres18:
+        description: "Build & Push postgres18 (18-trixie)"
         type: boolean
         default: false
       postgres19:
@@ -40,18 +40,18 @@ jobs:
         id: set-matrix
         run: |
           SELECTED=$(jq -n -c \
-            --argjson pg "${{ inputs.postgres }}" \
+            --argjson pg18 "${{ inputs.postgres18 }}" \
             --argjson pg19 "${{ inputs.postgres19 }}" \
             --argjson caddy "${{ inputs.caddy }}" \
             --argjson sim "${{ inputs.simulator }}" \
             '[
-              (if $pg then "postgres" else empty end),
+              (if $pg18 then "postgres18" else empty end),
               (if $pg19 then "postgres19" else empty end),
               (if $caddy then "caddy" else empty end),
               (if $sim then "simulator" else empty end)
             ]')
           SERVICES='[
-            {"service": "postgres", "context": "./postgres", "file": "./postgres/Dockerfile", "image": "postgres", "tag": "18-trixie"},
+            {"service": "postgres18", "context": "./postgres18", "file": "./postgres18/Dockerfile", "image": "postgres", "tag": "18-trixie"},
             {"service": "postgres19", "context": "./postgres19", "file": "./postgres19/Dockerfile", "image": "postgres", "tag": "19-trixie"},
             {"service": "caddy", "context": "./caddy", "file": "./caddy/Dockerfile", "image": "caddy", "tag": ""},
             {"service": "simulator", "context": "./simulator", "file": "./simulator/Dockerfile", "image": "simulator", "tag": ""}

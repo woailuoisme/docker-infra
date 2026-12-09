@@ -1,7 +1,7 @@
 # ==============================================================================
 # PostgreSQL 18 - 多模核心数据库 (pgvector + PostGIS + pg_cron + ParadeDB)
 # ==============================================================================
-# 本地构建镜像: docker compose -f postgres/docker-compose.yml build
+# 本地构建镜像: docker compose -f postgres18/docker-compose.yml build
 # 全局编排启动: just up postgres (使用已构建/拉取的 GHCR 镜像)
 # ==============================================================================
 services:
