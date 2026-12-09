@@ -38,7 +38,7 @@ fi
 # 2. 检查并应用单节点集群布局 (Cluster Layout)
 echo "[Garage] [1/4] Checking cluster layout..."
 layout_output="$(garage_exec layout show 2> /dev/null || true)"
-if echo "${layout_output}" | grep -q "Current cluster layout version: 0" || ! echo "${layout_output}" | grep -q "==== CURRENT CLUSTER LAYOUT ===="; then
+if grep -q "Current cluster layout version: 0" <<< "${layout_output}" || ! grep -q "==== CURRENT CLUSTER LAYOUT ====" <<< "${layout_output}"; then
 	node_full_id="$(garage_exec node id | head -n1 | cut -d'@' -f1)"
 	node_id="${node_full_id:0:16}"
 	echo "[Garage] Initializing cluster layout (node: ${node_id}, zone: ${ZONE}, cap: ${CAPACITY})..."
@@ -51,7 +51,7 @@ fi
 # 3. 检查并确保访问密钥存在 (Access Key)
 echo "[Garage] [2/4] Ensuring access key '${KEY_NAME}' exists..."
 existing_keys="$(garage_exec key list 2> /dev/null || true)"
-if echo "${existing_keys}" | grep -qw "${KEY_NAME}"; then
+if grep -qw "${KEY_NAME}" <<< "${existing_keys}"; then
 	echo "[Garage] Access key '${KEY_NAME}' already exists."
 elif [ -n "${GARAGE_DEFAULT_ACCESS_KEY:-}" ] && [ -n "${GARAGE_DEFAULT_SECRET_KEY:-}" ]; then
 	echo "[Garage] Importing access key '${KEY_NAME}' from environment variables..."
@@ -69,7 +69,7 @@ ensure_bucket() {
 	local bucket="$1"
 	local perms="$2" # "rw" or "rwo"
 
-	if echo "${existing_buckets}" | grep -qw "${bucket}"; then
+	if grep -qw "${bucket}" <<< "${existing_buckets}"; then
 		echo "[Garage]   Bucket '${bucket}' already exists."
 	else
 		echo "[Garage]   Creating bucket '${bucket}'..."

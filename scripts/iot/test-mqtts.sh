@@ -125,7 +125,7 @@ fi
 # 3.2 验证 Traefik 8883 端口 TLS 握手与 SNI
 echo -e "  --> 测试 Traefik 8883 MQTTS 端口 TLS 握手 (SNI: ${MQTT_DOMAIN})..."
 TLS_CHECK=$(echo "Q" | openssl s_client -connect "127.0.0.1:8883" -servername "${MQTT_DOMAIN}" 2>&1 || true)
-if echo "${TLS_CHECK}" | grep -q "CONNECTED"; then
+if grep -q "CONNECTED" <<< "${TLS_CHECK}"; then
 	echo -e "      [✔] Traefik 8883 端口已成功建立 TLS 连接并完成 SNI 协商"
 else
 	echo -e "      [!] TLS 握手输出: $(echo "${TLS_CHECK}" | head -n 2)"
@@ -144,7 +144,7 @@ E2E_OUTPUT=$(docker run --rm --add-host "${MQTT_DOMAIN}:host-gateway" eclipse-mo
   wait \$SUB_PID
 " 2>&1 || true)
 
-if echo "${E2E_OUTPUT}" | grep -q "${TEST_MSG}"; then
+if grep -q "${TEST_MSG}" <<< "${E2E_OUTPUT}"; then
 	echo -e "      [✔] MQTTS 端到端消息发布与订阅 100% 成功接收: [${TEST_MSG}]"
 else
 	echo -e "      [✘] MQTTS 端到端测试异常: ${E2E_OUTPUT}" >&2
@@ -188,7 +188,7 @@ MQTTX_PUB_5=$(run_mqttx pub -l mqtts -h "${MQTT_DOMAIN}" -p 8883 -V 5.0 \
 	-m '{"temp": 24.8, "status": "active"}' \
 	-up "source: mqttx-cli" -up "schema: v5" 2>&1 || true)
 
-if echo "${MQTTX_PUB_5}" | grep -q "Message published"; then
+if grep -q "Message published" <<< "${MQTTX_PUB_5}"; then
 	echo -e "      [✔] MQTTS (MQTT 5.0) 发布成功，自定义用户元数据正常附带"
 else
 	echo -e "      [✘] MQTTS (MQTT 5.0) 发布失败: ${MQTTX_PUB_5}" >&2
@@ -201,7 +201,7 @@ MQTTX_PUB_QOS=$(run_mqttx pub -l mqtts -h "${MQTT_DOMAIN}" -p 8883 -q 2 \
 	-t "iot/device/001/critical_event" \
 	-m '{"event": "ALARM_ACK"}' 2>&1 || true)
 
-if echo "${MQTTX_PUB_QOS}" | grep -q "Message published"; then
+if grep -q "Message published" <<< "${MQTTX_PUB_QOS}"; then
 	echo -e "      [✔] MQTTS QoS 2 (Exactly Once) 严格握手交付成功"
 else
 	echo -e "      [✘] MQTTS QoS 2 发布失败: ${MQTTX_PUB_QOS}" >&2
@@ -214,7 +214,7 @@ MQTTX_PUB_311=$(run_mqttx pub -l mqtts -h "${MQTT_DOMAIN}" -p 8883 -V 3.1.1 \
 	-t "iot/legacy/device" \
 	-m "LEGACY_DEVICE_DATA" 2>&1 || true)
 
-if echo "${MQTTX_PUB_311}" | grep -q "Message published"; then
+if grep -q "Message published" <<< "${MQTTX_PUB_311}"; then
 	echo -e "      [✔] MQTTS (MQTT 3.1.1) 兼容模式发布成功"
 else
 	echo -e "      [✘] MQTTS (MQTT 3.1.1) 兼容测试失败: ${MQTTX_PUB_311}" >&2
@@ -227,7 +227,7 @@ MQTTX_PUB_WSS=$(run_mqttx pub -l wss -h "${MQTT_DOMAIN}" -p 443 --path / \
 	-t "web/dashboard/stream" \
 	-m '{"web_client": "online"}' 2>&1 || true)
 
-if echo "${MQTTX_PUB_WSS}" | grep -q "Message published"; then
+if grep -q "Message published" <<< "${MQTTX_PUB_WSS}"; then
 	echo -e "      [✔] WSS (端口 443 WebSocket Secure) 客户端收发测试成功"
 else
 	echo -e "      [✘] WSS 测试失败: ${MQTTX_PUB_WSS}" >&2
@@ -239,7 +239,7 @@ if command -v mqttx >/dev/null 2>&1; then
 	# 使用 mqttx bench conn 建立快速并发测试，1.5 秒后超时终止保持轻量
 	BENCH_OUTPUT=$(timeout 2 mqttx bench conn -l mqtts -h "${MQTT_DOMAIN}" -p 8883 \
 		-c 10 -i 30 -u "${MQTT_USER}" -P "${MQTT_PASS}" --insecure 2>&1 || true)
-	if echo "${BENCH_OUTPUT}" | grep -q "Created 10 connections"; then
+	if grep -q "Created 10 connections" <<< "${BENCH_OUTPUT}"; then
 		echo -e "      [✔] MQTTX Bench 并发 10 个 MQTTS 连接全部秒级建立成功"
 	else
 		echo -e "      [!] MQTTX Bench 输出: $(echo "${BENCH_OUTPUT}" | head -n 3)"

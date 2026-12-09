@@ -1,0 +1,22 @@
+services:
+  komodo-core:
+    image: ghcr.io/moghtech/komodo-core:2.3
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    ports:
+      - "9120:9120"
+    volumes:
+      - ${DATA_PATH}/komodo/config:/config
+    networks:
+      - backend
+
+  komodo-periphery:
+    image: ghcr.io/moghtech/komodo-periphery:2.3
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /proc:/proc
+      - /etc/hostname:/etc/hostname:ro
+    networks:
+      - backend

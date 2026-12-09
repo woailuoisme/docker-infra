@@ -14,9 +14,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && apt-get update \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-ARG PGCRON_VERSION=1.6.8-1.pgdg13+3
-ARG POSTGIS_VERSION=3.7.0+dfsg-1.pgdg13+2
-ARG PGVECTOR_VERSION=0.8.7-1.pgdg13+2
+ARG PGCRON_VERSION=1.6.8-2.pgdg13+1
+ARG POSTGIS_VERSION=3.7.0+dfsg-3.pgdg13+1
+ARG PGVECTOR_VERSION=0.8.7-2.pgdg13+1
 # pgroonga 不在 PGDG 源，需额外引入 Groonga 官方源
 ARG PGROONGA_VERSION=4.1.0-1
 

@@ -51,11 +51,11 @@ done
 echo "[InfluxDB] [2/2] Ensuring database '${DB_NAME}' exists..."
 output="$(influx_exec create database "${DB_NAME}" 2>&1 || true)"
 
-if echo "${output}" | grep -qi "already exists"; then
+if grep -qi "already exists" <<< "${output}"; then
 	echo "[InfluxDB] Database '${DB_NAME}' already exists."
-elif echo "${output}" | grep -qi "created successfully"; then
+elif grep -qi "created successfully" <<< "${output}"; then
 	echo "[InfluxDB] Database '${DB_NAME}' created successfully."
-elif influx_exec show databases 2>&1 | grep -q "${DB_NAME}"; then
+elif grep -q "${DB_NAME}" < <(influx_exec show databases 2>&1); then
 	echo "[InfluxDB] Database '${DB_NAME}' is available."
 else
 	echo "[InfluxDB] Notice: ${output}"

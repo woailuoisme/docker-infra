@@ -1,0 +1,51 @@
+# ==============================================================================
+# MongoDB - 高性能文档数据库 (MongoDB Community Server 9.0)
+# ==============================================================================
+# 镜像选型: 官方 library/mongo 无 alpine/slim 变体，采用官方社区版 mongodb/mongodb-community-server:9.0-ubi9-slim
+# 启动方式: 已纳入根目录 docker-compose.yml include，使用 `just up mongo` 或 `docker compose --env-file .env up -d mongo`
+# ==============================================================================
+
+services:
+  mongo:
+    image: mongodb/mongodb-community-server:${MONGO_VERSION:-9.0-ubi9-slim}
+    container_name: mongo
+    restart: unless-stopped
+    command: ["mongod", "--config", "/etc/mongod.conf"]
+    # 容器层 768MB 硬上限，与 mongod.conf 中 WiredTiger 0.256GB + 128MB 索引构建设定形成双保险
+    mem_limit: 768m
+    environment:
+      TZ: ${TIMEZONE:-Asia/Shanghai}
+      MONGODB_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-root}
+      MONGODB_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD}
+    ports:
+      # 默认仅绑定本地回环 127.0.0.1，防止数据库端口暴露到宿主机局域网/公网
+      - "${MONGO_BIND:-127.0.0.1}:${MONGO_PORT:-27017}:27017"
+    volumes:
+      - ./mongod.conf:/etc/mongod.conf:ro
+      - ${DATA_PATH}mongo:/data/db
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mongosh",
+          "--quiet",
+          "-u",
+          "${MONGO_ROOT_USER:-root}",
+          "-p",
+          "${MONGO_ROOT_PASSWORD}",
+          "--authenticationDatabase",
+          "admin",
+          "--eval",
+          "quit(db.adminCommand({ ping: 1 }).ok ? 0 : 2)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "20m"
+        max-file: "3"
+    networks:
+      - backend
