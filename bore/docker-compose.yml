@@ -1,0 +1,12 @@
+services:
+  bore:
+    image: ekzhang/bore:0.6.0
+    container_name: bore
+    restart: unless-stopped
+    init: true
+    ports:
+      # bore server 默认监听 7835；公网部署时请限制来源 IP
+      - "7835:7835"
+    environment:
+      BORE_SECRET: ${BORE_SECRET:?BORE_SECRET is required}
+    command: server

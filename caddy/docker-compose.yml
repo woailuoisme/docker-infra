@@ -1,6 +1,6 @@
 services:
   caddy:
-    image: jiaoio/caddy:2.11
+    image: ghcr.io/woailuoisme/docker-infra/caddy:latest
     container_name: caddy
     command: caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
     environment:

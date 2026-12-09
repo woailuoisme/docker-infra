@@ -1,6 +1,15 @@
 ARG CADDY_VERSION=2.11
+ARG BUILDPLATFORM
+ARG TARGETOS
+ARG TARGETARCH
 
-FROM caddy:${CADDY_VERSION}-builder-alpine AS builder
+FROM --platform=$BUILDPLATFORM caddy:${CADDY_VERSION}-builder-alpine AS builder
+ARG TARGETOS
+ARG TARGETARCH
+
+ENV CGO_ENABLED=0
+ENV GOOS=${TARGETOS}
+ENV GOARCH=${TARGETARCH}
 
 RUN xcaddy build \
     --output /usr/bin/caddy \
