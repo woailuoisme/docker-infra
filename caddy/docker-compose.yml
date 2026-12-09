@@ -1,6 +1,6 @@
 services:
   caddy:
-    image: jiaoio/caddy-base:2.11
+    image: jiaoio/caddy:2.11
     container_name: caddy
     command: caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
     environment:

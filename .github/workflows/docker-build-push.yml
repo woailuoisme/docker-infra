@@ -11,8 +11,8 @@ on:
         description: "Build & Push postgres19 (19-trixie)"
         type: boolean
         default: false
-      caddy-base:
-        description: "Build & Push caddy-base"
+      caddy:
+        description: "Build & Push caddy"
         type: boolean
         default: false
       simulator:
@@ -42,18 +42,18 @@ jobs:
           SELECTED=$(jq -n -c \
             --argjson pg "${{ inputs.postgres }}" \
             --argjson pg19 "${{ inputs.postgres19 }}" \
-            --argjson caddy "${{ inputs.caddy-base }}" \
+            --argjson caddy "${{ inputs.caddy }}" \
             --argjson sim "${{ inputs.simulator }}" \
             '[
               (if $pg then "postgres" else empty end),
               (if $pg19 then "postgres19" else empty end),
-              (if $caddy then "caddy-base" else empty end),
+              (if $caddy then "caddy" else empty end),
               (if $sim then "simulator" else empty end)
             ]')
           SERVICES='[
             {"service": "postgres", "context": "./postgres", "file": "./postgres/Dockerfile", "image": "postgres", "tag": "18-trixie"},
             {"service": "postgres19", "context": "./postgres19", "file": "./postgres19/Dockerfile", "image": "postgres", "tag": "19-trixie"},
-            {"service": "caddy-base", "context": "./caddy-base", "file": "./caddy-base/Dockerfile", "image": "caddy-base", "tag": ""},
+            {"service": "caddy", "context": "./caddy", "file": "./caddy/Dockerfile", "image": "caddy", "tag": ""},
             {"service": "simulator", "context": "./simulator", "file": "./simulator/Dockerfile", "image": "simulator", "tag": ""}
           ]'
           MATRIX=$(echo "$SERVICES" | jq -c --argjson sel "$SELECTED" \

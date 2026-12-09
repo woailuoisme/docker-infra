@@ -13,8 +13,8 @@ RUN xcaddy build \
     --with github.com/mholt/caddy-ratelimit@v0.1.0 \
     --with github.com/sagikazarmark/caddy-fs-s3@v0.12.0 \
     --with github.com/corazawaf/coraza-caddy/v2@v2.6.2 \
-    --with github.com/hslatman/caddy-crowdsec-bouncer/http@v0.15.0 \
-    --with github.com/hslatman/caddy-crowdsec-bouncer/layer4@v0.15.0 \
+    --with github.com/hslatman/caddy-crowdsec-bouncer/http@v0.15.1 \
+    --with github.com/hslatman/caddy-crowdsec-bouncer/layer4@v0.15.1 \
     --with github.com/sablierapp/sablier-caddy-plugin@v1.0.2 \
     --with github.com/darkweak/souin/plugins/caddy@v1.7.10 \
     --with github.com/darkweak/storages/badger/caddy@v0.0.23 \

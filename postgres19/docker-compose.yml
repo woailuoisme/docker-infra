@@ -1,11 +1,37 @@
 # ==============================================================================
-# PostgreSQL 19 自定义镜像构建与推送配置 (Build & Push Only)
-# 本地构建: docker compose -f postgres19/docker-compose.yml build
-# 运行启动请使用: postgres19/docker-compose.production.yml
+# PostgreSQL 19 - 多模预览数据库 (pgvector + PostGIS + pg_cron)
+# ==============================================================================
+# 本地构建镜像: docker compose -f postgres19/docker-compose.yml build
+# 全局编排启动: 取消根目录 docker-compose.yml 注释后执行 just up postgres
 # ==============================================================================
 services:
   postgres:
+    container_name: postgres
     image: ghcr.io/woailuoisme/docker-infra/postgres:19-trixie
-    build:
-      context: .
-      dockerfile: Dockerfile
+    restart: unless-stopped
+    # 共享内存：预留给 shared_buffers (256MB) 与并行查询/动态共享内存段 (DSM)
+    shm_size: 512mb
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+      - TZ=${TIMEZONE:-Asia/Shanghai}
+    volumes:
+      - ${DATA_PATH}postgres19:/var/lib/postgresql
+      - ./postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./docker-entrypoint-initdb.d:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -d ${POSTGRES_DB:-postgres} -U ${POSTGRES_USER:-postgres}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - backend
+
+networks:
+  backend:
+    name: backend
+    external: true
