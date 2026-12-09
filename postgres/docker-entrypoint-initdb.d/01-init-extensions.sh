@@ -19,7 +19,7 @@ for db in $DATABASES; do
 	EOSQL
 
 	# 可选扩展：可能被构建参数 (WITH_*=false) 关闭，装上了才创建
-	for ext in postgis vector pgroonga pg_search; do
+	for ext in postgis vector pg_search; do
 		if grep -q 1 < <(psql -XtA -c "SELECT 1 FROM pg_available_extensions WHERE name = '$ext'" --username "$POSTGRES_USER" --dbname "$db"); then
 			psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$db" -c "CREATE EXTENSION IF NOT EXISTS ${ext} CASCADE;"
 		fi

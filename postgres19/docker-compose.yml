@@ -1,5 +1,5 @@
 # ==============================================================================
-# PostgreSQL 19 - 多模预览数据库 (pgvector + PostGIS + pg_cron)
+# PostgreSQL 19 - 多模预览数据库 (pgvector + PostGIS + pg_cron + ParadeDB)
 # ==============================================================================
 # 本地构建镜像: docker compose -f postgres19/docker-compose.yml build
 # 全局编排启动: 取消根目录 docker-compose.yml 注释后执行 just up postgres
