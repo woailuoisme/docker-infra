@@ -16,8 +16,8 @@ include:
   # - open-bao/docker-compose.yml            # OpenBao 安全凭据、KV v2 核心机密引擎与 AppRole 访问控制
 
   # --- 3. 核心持久化与数据库 (Databases & Storage) ---
-  - postgres18/docker-compose.yml       # PostgreSQL 18 + pgvector + PostGIS 核心多模数据库
-  # - postgres19/docker-compose.yml        # PostgreSQL 19 预览版多模数据库
+  # - postgres18/docker-compose.yml       # PostgreSQL 18 + pgvector + PostGIS 核心多模数据库
+  - postgres19/docker-compose.yml        # PostgreSQL 19 预览版多模数据库
   - pgbouncer/docker-compose.yml
   - valkey/docker-compose.yml              # Valkey 8.0 高性能内存键值缓存与分布式锁
   - garage/docker-compose.yml              # Garage 轻量级分布式 S3 对象存储与 WebUI 控制台
@@ -57,6 +57,7 @@ include:
   # - convex/docker-compose.yml              # Convex 全栈后端与实时数据同步引擎
   # - pocketbase/docker-compose.yml          # PocketBase 单文件后端 (SQLite + 认证 + 实时订阅)
   # - chhoto-url/docker-compose.yml       # Chhoto URL 轻量自托管短链服务
+  # - stalwart/docker-compose.yml            # Stalwart 现代化全功能邮件服务器
 
   # --- 9. 物联网、时序数据与设备模拟 (IoT & Time-Series Stack) ---
   - influxdb/docker-compose.yml            # InfluxDB 3 Apache Arrow 列式时序引擎与 Web 控制台

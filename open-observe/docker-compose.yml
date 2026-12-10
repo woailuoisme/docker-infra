@@ -1,10 +1,9 @@
 services:
   openobserve:
-    image: openobserve/openobserve:v1.2.0
+    image: openobserve/openobserve:v1.3.0-rc1
     container_name: openobserve
     restart: unless-stopped
     environment:
-      # 初始管理员凭证 (来自 .env)
       - ZO_ROOT_USER_EMAIL=${OPENOBSERVE_ROOT_EMAIL}
       - ZO_ROOT_USER_PASSWORD=${OPENOBSERVE_ROOT_PASSWORD}
       # 节点模式与架构：启用单机全功能模式，遥测数据持久化至 Garage S3 (Parquet 格式)
@@ -22,12 +21,17 @@ services:
       - ZO_COMPACT_ENABLED=true
       - ZO_TELEMETRY=false
       - ZO_DATA_DIR=/data
+      # 资源与峰值保护
+      - ZO_MEMORY_CACHE_DATAFUSION_MAX_SIZE=512  # 查询引擎内存池上限 (MB)
+      - ZO_MEM_TABLE_MAX_SIZE=256  # memtable 总内存上限 (MB)
+      - ZO_MAX_FILE_SIZE_IN_MEMORY=64  # 单个 memtable 上限 (MB)
+      - ZO_DISK_CACHE_MAX_SIZE=1024  # 磁盘查询缓存上限 (MB)
+      - ZO_COMPACT_INTERVAL=300  # compaction 间隔 (秒)
+      - ZO_QUERY_TIMEOUT=60  # 查询超时 (秒)
       - TZ=${TIMEZONE}
     volumes:
-      # 本地目录用于元数据持久化与 Parquet 写入缓冲
       - ${DATA_PATH}open-observe:/data
     ports:
-      # 默认 5080，外部由网关 (Traefik) 反代接入
       - "5080:5080"
     healthcheck:
       test: ["CMD", "/openobserve", "node", "status"]
