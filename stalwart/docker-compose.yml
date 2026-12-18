@@ -10,7 +10,7 @@
 # ==============================================================================
 services:
   stalwart:
-    image: stalwartlabs/stalwart:v1.2-alpine
+    image: stalwartlabs/stalwart:v1.3-alpine
     container_name: stalwart
     restart: unless-stopped
     ports:

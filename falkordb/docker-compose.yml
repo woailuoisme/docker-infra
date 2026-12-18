@@ -1,6 +1,6 @@
 services:
   falkordb:
-    image: falkordb/falkordb:6.2.1-redis
+    image: falkordb/falkordb:6.4.0-redis
     container_name: falkordb
     restart: unless-stopped
     ports:

@@ -1,6 +1,6 @@
 services:
   pgbouncer:
-    image: pgbouncer/pgbouncer:1.25
+    image: pgbouncer/pgbouncer:1.25.2
     container_name: pgbouncer
     restart: unless-stopped
     ports:

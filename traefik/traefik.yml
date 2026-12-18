@@ -29,13 +29,13 @@ experimental:
   plugins:
     crowdsec-bouncer:
       moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
-      version: v1.8.1
+      version: v1.8.5
     sablier:
       moduleName: github.com/sablierapp/sablier-traefik-plugin
-      version: v1.4.0
+      version: v1.6.0
     # souin:
     #   moduleName: github.com/darkweak/souin
-    #   version: v1.7.8
+    #   version: v1.7.10
 
 # ------------------------------------------------------------------------------
 # API 与 Dashboard 仪表盘 (API & Dashboard)
@@ -56,6 +56,9 @@ entryPoints:
   # HTTP 入口 (默认自动重定向至 HTTPS)
   web:
     address: ":80"
+    forwardedHeaders:
+      insecure: false
+      trustedIPs: []
     http:
       aliasHeadersStrategy: delete
       redirections:
@@ -68,6 +71,9 @@ entryPoints:
   websecure:
     address: ":443"
     http3: {}
+    forwardedHeaders:
+      insecure: false
+      trustedIPs: []
     http:
       tls: {}
       # 剔除名称包含非字母/数字/短横线的别名请求头，防止伪造 Authelia 等信任头
@@ -102,6 +108,18 @@ entryPoints:
   traefik:
     http:
       aliasHeadersStrategy: delete
+
+# ------------------------------------------------------------------------------
+# 后端传输：强制 TLS1.3 + 抗量子密钥交换 (消除 default@internal 告警)
+# ------------------------------------------------------------------------------
+serversTransport:
+  # yaml-language-server-disable Property minVersion is not allowed
+  minVersion: VersionTLS13
+  # yaml-language-server-disable Property curvePreferences is not allowed
+  curvePreferences:
+    - X25519MLKEM768
+    - SecP256r1MLKEM768
+    - SecP384r1MLKEM1024
 
 # ------------------------------------------------------------------------------
 # 配置提供者 (Providers)
