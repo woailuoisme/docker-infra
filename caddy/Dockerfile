@@ -21,7 +21,7 @@ RUN xcaddy build \
     --with github.com/caddyserver/replace-response \
     --with github.com/mholt/caddy-ratelimit@v0.1.0 \
     --with github.com/sagikazarmark/caddy-fs-s3@v0.12.0 \
-    --with github.com/corazawaf/coraza-caddy/v2@v2.6.2 \
+    --with github.com/corazawaf/coraza-caddy/v2@v2.7.1 \
     --with github.com/hslatman/caddy-crowdsec-bouncer/http@v0.15.1 \
     --with github.com/hslatman/caddy-crowdsec-bouncer/layer4@v0.15.1 \
     --with github.com/sablierapp/sablier-caddy-plugin@v1.0.2 \
