@@ -17,9 +17,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 ARG PGCRON_VERSION=1.6.8-2.pgdg13+1
 ARG POSTGIS_VERSION=3.7.0+dfsg-3.pgdg13+1
-ARG PGVECTOR_VERSION=0.8.7-2.pgdg13+1
+ARG PGVECTOR_VERSION=1.0.0-1.pgdg13+1
 # ParadeDB pg_search 通过 GitHub Release 的 Debian 包安装
-ARG PARADEDB_VERSION=0.28.0
+ARG PARADEDB_VERSION=0.28.3
 
 # 扩展开关，false 可裁掉对应扩展
 ARG WITH_POSTGIS=true
