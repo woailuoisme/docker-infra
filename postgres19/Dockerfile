@@ -1,5 +1,5 @@
 ARG POSTGRES_VERSION=19.0-trixie
-FROM postgres:${POSTGRES_VERSION}
+FROM --platform=$BUILDPLATFORM postgres:${POSTGRES_VERSION}
 LABEL maintainer="seaside <531773730@qq.com>"
 
 ARG TZ=Asia/Shanghai
