@@ -1,17 +1,12 @@
 {
   "recommendations": [
-    // 容器与基础设施编排
     "ms-azuretools.vscode-docker",
-    // 环境变量与密钥规范
-    "mikestead.dotenv",
-    // Shell 脚本静态分析与格式化
-    "timonwong.shellcheck",
-    "mkhl.shfmt",
-    // 基础设施配置与标准格式
     "redhat.vscode-yaml",
     "tamasfe.even-better-toml",
     "editorconfig.editorconfig",
-    // 本地多版本与环境管理
+    "mikestead.dotenv",
+    "timonwong.shellcheck",
+    "mkhl.shfmt",
     "jdx.mise"
   ]
 }
