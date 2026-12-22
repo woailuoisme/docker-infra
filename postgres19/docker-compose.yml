@@ -1,15 +1,11 @@
-# ==============================================================================
-# PostgreSQL 19 - 多模预览数据库 (pgvector + PostGIS + pg_cron + ParadeDB)
-# ==============================================================================
-# 本地构建镜像: docker compose -f postgres19/docker-compose.yml build
-# 全局编排启动: 取消根目录 docker-compose.yml 注释后执行 just up postgres
-# ==============================================================================
+# PostgreSQL 19 多模数据库 (pgvector + PostGIS + pg_cron + ParadeDB)
+# 本地构建: docker compose -f postgres19/docker-compose.yml build
 services:
   postgres:
     container_name: postgres
-    image: ghcr.io/woailuoisme/postgres:19-trixie
+    image: jiaoio/postgres:19-trixie
     restart: unless-stopped
-    # 共享内存：预留给 shared_buffers (256MB) 与并行查询/动态共享内存段 (DSM)
+    # shared_buffers 与并行查询 DSM 共享内存
     shm_size: 512mb
     environment:
       - POSTGRES_USER=${POSTGRES_USER}

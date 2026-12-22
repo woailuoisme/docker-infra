@@ -1,15 +1,11 @@
-# ==============================================================================
-# PostgreSQL 18 - 多模核心数据库 (pgvector + PostGIS + pg_cron + ParadeDB)
-# ==============================================================================
-# 本地构建镜像: docker compose -f postgres18/docker-compose.yml build
-# 全局编排启动: just up postgres (使用已构建/拉取的 GHCR 镜像)
-# ==============================================================================
+# PostgreSQL 18 多模数据库 (pgvector + PostGIS + pg_cron + ParadeDB)
+# 本地构建: docker compose -f postgres18/docker-compose.yml build
 services:
   postgres:
     container_name: postgres
-    image: ghcr.io/woailuoisme/postgres:18-trixie
+    image: jiaoio/postgres:18-trixie
     restart: unless-stopped
-    # 共享内存：预留给 shared_buffers (256MB) 与并行查询/动态共享内存段 (DSM)
+    # shared_buffers 与并行查询 DSM 共享内存
     shm_size: 512mb
     environment:
       - POSTGRES_USER=${POSTGRES_USER}
