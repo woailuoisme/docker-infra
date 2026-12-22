@@ -50,14 +50,20 @@ jobs:
               (if $caddy then "caddy" else empty end),
               (if $sim then "simulator" else empty end)
             ]')
+          REPO="${GITHUB_REPOSITORY_OWNER}"
           SERVICES='[
-            {"service": "postgres18", "context": "./postgres18", "file": "./postgres18/Dockerfile", "image": "postgres", "tag": "18-trixie"},
-            {"service": "postgres19", "context": "./postgres19", "file": "./postgres19/Dockerfile", "image": "postgres", "tag": "19-trixie"},
-            {"service": "caddy", "context": "./caddy", "file": "./caddy/Dockerfile", "image": "caddy", "tag": ""},
-            {"service": "simulator", "context": "./simulator", "file": "./simulator/Dockerfile", "image": "simulator", "tag": ""}
+            {"service": "postgres18", "context": "./postgres18", "file": "./postgres18/Dockerfile", "image": "postgres", "tag": "18-trixie", "dockerhub": true},
+            {"service": "postgres19", "context": "./postgres19", "file": "./postgres19/Dockerfile", "image": "postgres", "tag": "19-trixie", "dockerhub": true},
+            {"service": "caddy", "context": "./caddy", "file": "./caddy/Dockerfile", "image": "caddy", "tag": "", "dockerhub": true},
+            {"service": "simulator", "context": "./simulator", "file": "./simulator/Dockerfile", "image": "simulator", "tag": "", "dockerhub": false}
           ]'
-          MATRIX=$(echo "$SERVICES" | jq -c --argjson sel "$SELECTED" \
-            '{include: [.[] | select(.service as $s | $sel | index($s) != null)]}')
+          MATRIX=$(echo "$SERVICES" | jq -c \
+            --argjson sel "$SELECTED" \
+            --arg repo "$REPO" \
+            '{include: [.[] | select(.service as $s | $sel | index($s) != null)
+              | .images = ("ghcr.io/" + $repo + "/" + .image
+                + (if .dockerhub then "\ndocker.io/jiaoio/" + .image else "" end))
+            ]}')
           HAS_TARGETS=$(echo "$MATRIX" | jq -r '(.include | length) > 0')
           echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
           echo "has_targets=$HAS_TARGETS" >> "$GITHUB_OUTPUT"
@@ -88,11 +94,18 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Log in to Docker Hub
+        if: matrix.dockerhub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
       - name: Extract Docker metadata
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ghcr.io/${{ github.repository }}/${{ matrix.image }}
+          images: ${{ matrix.images }}
           flavor: |
             latest=false
           tags: |

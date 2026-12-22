@@ -7,7 +7,7 @@
 services:
   postgres:
     container_name: postgres
-    image: ghcr.io/woailuoisme/docker-infra/postgres:18-trixie
+    image: ghcr.io/woailuoisme/postgres:18-trixie
     restart: unless-stopped
     # 共享内存：预留给 shared_buffers (256MB) 与并行查询/动态共享内存段 (DSM)
     shm_size: 512mb
