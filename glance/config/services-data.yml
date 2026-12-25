@@ -11,7 +11,7 @@
     - title: Garage S3
       icon: sh:garage
       url: https://storage-ui.${SITE_ADDRESS}
-      check-url: http://garage-webui:3909
+      check-url: http://garage-ui:8080/health
 
     - title: InfluxDB 3
       icon: di:influxdb

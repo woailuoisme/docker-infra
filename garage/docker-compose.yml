@@ -9,12 +9,8 @@ services:
     ports:
       # S3 API: 默认 3900，公网统一由反向代理网关 (Traefik) 终结 HTTPS 接入
       - "3900:3900"
-      # 静态网站/匿名读取端点: 与 S3 API 分离（未签名请求在 3900 上会被拒）
-      - "3902:3902"
-      # RPC 端口: 集群内部通信使用
-      - "3901:3901"
-      # Admin API: 节点管理与监控指标
-      - "3903:3903"
+      # Admin API / 监控指标: 仅绑定宿主机回环地址，防止明文 Token 暴露（容器间走 Docker 内网）
+      - "127.0.0.1:3903:3903"
     volumes:
       - ./garage.toml:/etc/garage.toml:ro
       - ${DATA_PATH}garage:/var/lib/garage
@@ -35,25 +31,24 @@ services:
       - backend
       - frontend
 
-  garage-webui:
-    image: khairul169/garage-webui:1.1.0
-    container_name: garage-webui
+  garage-ui:
+    image: noooste/garage-ui:v0.15.0
+    container_name: garage-ui
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
-    ports:
-      - "3909:3909"
-    tmpfs:
-      # 挂载 tmpfs 内存盘防止大文件分片上传时报错 (ParseMultipartForm)，避免宿主机磁盘 I/O 磨损
-      - /tmp
     volumes:
-      - ./garage.toml:/etc/garage.toml:ro
+      # 持久化自动生成的 Ed25519 jwt-key.pem，避免容器重启导致登录态失效
+      - ${DATA_PATH}garage-ui:/app/data
     environment:
-      API_BASE_URL: "http://garage:3903"
-      S3_ENDPOINT_URL: "http://garage:3900"
-      S3_REGION: "garage"
-      CONFIG_PATH: "/etc/garage.toml"
-      API_ADMIN_KEY: "${GARAGE_ADMIN_TOKEN}"
+      GARAGE_UI_SERVER_ENVIRONMENT: "production"
+      GARAGE_UI_SERVER_DOMAIN: "${SITE_ADDRESS}"
+      GARAGE_UI_SERVER_PROTOCOL: "https"
+      GARAGE_UI_SERVER_ROOT_URL: "https://storage-ui.${SITE_ADDRESS}"
+      GARAGE_UI_GARAGE_ENDPOINT: "http://garage:3900"
+      GARAGE_UI_GARAGE_ADMIN_ENDPOINT: "http://garage:3903"
+      GARAGE_UI_GARAGE_ADMIN_TOKEN: "${GARAGE_ADMIN_TOKEN}"
+      GARAGE_UI_GARAGE_REGION: "garage"
     depends_on:
       garage:
         condition: service_healthy

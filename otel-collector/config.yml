@@ -25,11 +25,6 @@ processors:
     detectors: [env, system]
     timeout: 2s
 
-  # 批处理：降低对 OpenObserve 的写入请求频率（5s 或攒满 1024 条先到先发）
-  batch:
-    timeout: 5s
-    send_batch_size: 1024
-
 exporters:
   otlp_http/openobserve:
     # OpenObserve OTLP 约定：/api/<组织名>，导出时自动追加 /v1/traces|metrics|logs
@@ -38,10 +33,16 @@ exporters:
       Authorization: ${env:O2_AUTH}
       # 物理流名（相当于数据表名，非微服务名）：各应用统一存入 default 流，看板中按各自的 service_name 字段过滤区分
       stream-name: default
-    # 【关键】发送队列 + 重试：OpenObserve 重启/抖动期间数据本地排队，不丢
+    # 【关键】发送队列 + 内置批处理 + 重试：替代已弃用的 batch processor
     sending_queue:
       enabled: true
       queue_size: 5000
+      batch:
+        enabled: true
+        sizer: items
+        min_size: 1024
+        max_size: 0
+        flush_timeout: 5s
     retry_on_failure:
       enabled: true
       initial_interval: 5s
@@ -64,13 +65,13 @@ service:
   pipelines:
     traces:
       receivers: [otlp]
-      processors: [memory_limiter, resource_detection, batch]
+      processors: [memory_limiter, resource_detection]
       exporters: [otlp_http/openobserve]
     metrics:
       receivers: [otlp]
-      processors: [memory_limiter, resource_detection, batch]
+      processors: [memory_limiter, resource_detection]
       exporters: [otlp_http/openobserve]
     logs:
       receivers: [otlp]
-      processors: [memory_limiter, resource_detection, batch]
+      processors: [memory_limiter, resource_detection]
       exporters: [otlp_http/openobserve]

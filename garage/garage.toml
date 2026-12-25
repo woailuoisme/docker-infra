@@ -1,65 +1,30 @@
 # ==============================================================================
-# Garage 分布式 S3 对象存储配置模板 (.env 自动渲染)
+# Garage v2.6.0 对象存储配置模板 (仅保留核心字段与非默认值)
+# 密钥通过 docker-compose 环境变量注入：GARAGE_RPC_SECRET / GARAGE_ADMIN_TOKEN / GARAGE_METRICS_TOKEN
 # ==============================================================================
 
-# --- 1. 存储路径与数据库 ---
+# --- 存储与元数据 ---
 metadata_dir = "/var/lib/garage/meta"
 data_dir = "/var/lib/garage/data"
 metadata_snapshots_dir = "/var/lib/garage/meta-snapshots"
-
-# 元数据自动快照周期 (防断电/异常停机损坏 LMDB)
 metadata_auto_snapshot_interval = "6h"
 
-# 存储引擎与多副本策略 (单节点单副本)
-db_engine = "lmdb"
+# 单节点无副本重建兜底，开启 LMDB 同步刷盘降低异常断电损坏风险
 replication_factor = 1
-consistency_mode = "consistent"
+metadata_fsync = true
 
-# --- 2. 块存储性能与并发 ---
-# 数据块分块大小 (默认 1M)
-block_size = "1M"
-# 内存缓冲区上限 (防并发写入内存暴涨)
-block_ram_buffer_max = "256MiB"
-# 并发读写限制
-block_max_concurrent_reads = 16
-block_max_concurrent_writes_per_request = 10
-# LMDB 虚拟内存映射上限
-lmdb_map_size = "1T"
-# 数据块 zstd 压缩级别 (1 为轻量快速压缩)
-compression_level = 1
-
-# I/O 写入优化：禁用逐块同步 fsync 换取低延迟与高吞吐
-metadata_fsync = false
-data_fsync = false
-
-# --- 3. RPC 内部通信 ---
-# (可用环境变量 GARAGE_RPC_SECRET 覆盖)
+# --- RPC 内部通信 ---
 rpc_bind_addr = "[::]:3901"
 rpc_public_addr = "127.0.0.1:3901"
-rpc_secret = "5368ea7003a35eebcaf25c618fab1c3ad1dbae01b8fc5d1fba4c737e5a955751"
 
-# --- 4. S3 API 服务 ---
+# --- S3 API ---
 [s3_api]
 s3_region = "garage"
 api_bind_addr = "[::]:3900"
-# Virtual-Host 根域名 (.env 注入)
 root_domain = ".s3.test.local"
-# 对外公开访问端点 (v2.5.0 推荐)
 public_endpoint = "https://s3.test.local"
-# 是否强制使用 Path-Style 风格返回公开 URL (false 为 Virtual-Host 风格)
-public_endpoint_path_style = false
 
-# --- 5. 静态网站与匿名读取 ---
-# (需按桶开放: garage bucket website --allow <bucket>)
-[s3_web]
-bind_addr = "[::]:3902"
-root_domain = ".s3.web.test.local"
-index = "index.html"
-
-# --- 6. 管理与监控端点 ---
+# --- 管理与监控端点 ---
 [admin]
 api_bind_addr = "[::]:3903"
-# 鉴权 Token (可通过环境变量覆盖)
-admin_token = "A5Q4zO27rJ4Xlz/Ojuoj2obCbL1aFGe9SugGt066loQ="
-metrics_token = "VZaAJqzH0ZhWjOGSen95AEyOgJEVYf/engNWdKIxoo4="
 metrics_require_token = true

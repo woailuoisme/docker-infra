@@ -18,7 +18,7 @@ if [ -z "${SITE_ADDRESS:-}" ]; then
 fi
 
 SITE_ADDRESS="${SITE_ADDRESS:-test.local}"
-TEMPLATE_FILE="${ROOT_DIR}/garage/garage.toml.template"
+TEMPLATE_FILE="${ROOT_DIR}/garage/garage.tpl.toml"
 TARGET_FILE="${ROOT_DIR}/garage/garage.toml"
 
 if [ ! -f "${TEMPLATE_FILE}" ]; then

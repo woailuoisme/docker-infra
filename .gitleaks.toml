@@ -35,16 +35,9 @@ paths = [
   # Git 与本地 IDE / AI 助手配置缓存
   '''(?i)\.git/.*''',
   '''(?i)\.(claude|agents|agent|codebuddy|qoder|kiro)/.*''',
-
-  # Garage 默认本地开发配置模板 (运行期由环境变量覆盖)
-  '''(?i)garage/garage\.toml$''',
 ]
 
 stopwords = [
-  # Garage 预设本地开发通信与监控占位凭据
-  "5368ea7003a35eebcaf25c618fab1c3ad1dbae01b8fc5d1fba4c737e5a955751",
-  "A5Q4zO27rJ4Xlz/Ojuoj2obCbL1aFGe9SugGt066loQ=",
-  "VZaAJqzH0ZhWjOGSen95AEyOgJEVYf/engNWdKIxoo4=",
   # InfluxDB 3 预设本地开发测试 Token
   "apiv3_XThJgUrFlgd7oBCQywiJ5YZxY7QEA0bqgFIkusRZPmcVfVH4_0rOXSOWs6POUmyb_COkHRpcb7rGLBEXnU_fwg",
 ]

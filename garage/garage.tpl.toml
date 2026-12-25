@@ -1,0 +1,30 @@
+# ==============================================================================
+# Garage v2.6.0 对象存储配置模板 (仅保留核心字段与非默认值)
+# 密钥通过 docker-compose 环境变量注入：GARAGE_RPC_SECRET / GARAGE_ADMIN_TOKEN / GARAGE_METRICS_TOKEN
+# ==============================================================================
+
+# --- 存储与元数据 ---
+metadata_dir = "/var/lib/garage/meta"
+data_dir = "/var/lib/garage/data"
+metadata_snapshots_dir = "/var/lib/garage/meta-snapshots"
+metadata_auto_snapshot_interval = "6h"
+
+# 单节点无副本重建兜底，开启 LMDB 同步刷盘降低异常断电损坏风险
+replication_factor = 1
+metadata_fsync = true
+
+# --- RPC 内部通信 ---
+rpc_bind_addr = "[::]:3901"
+rpc_public_addr = "127.0.0.1:3901"
+
+# --- S3 API ---
+[s3_api]
+s3_region = "garage"
+api_bind_addr = "[::]:3900"
+root_domain = ".s3.${SITE_ADDRESS}"
+public_endpoint = "https://s3.${SITE_ADDRESS}"
+
+# --- 管理与监控端点 ---
+[admin]
+api_bind_addr = "[::]:3903"
+metrics_require_token = true

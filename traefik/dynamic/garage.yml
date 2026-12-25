@@ -17,12 +17,12 @@ http:
       middlewares:
         - chain-basic@file
 
-    # --- Garage WebUI 控制台 (受 Authelia SSO 统一保护) ---
-    garage-webui:
+    # --- Garage UI 控制台 (受 Authelia SSO 统一保护，内部再校验 Garage Admin Token) ---
+    garage-ui:
       rule: 'Host(`storage-ui.{{ env "SITE_ADDRESS" }}`) || Host(`s3-ui.{{ env "SITE_ADDRESS" }}`)'
       entryPoints:
         - websecure
-      service: garage-webui-service
+      service: garage-ui-service
       tls: {}
       middlewares:
         - chain-auth@file
@@ -35,9 +35,9 @@ http:
           - url: "http://garage:3900"
         passHostHeader: true
 
-    # Garage WebUI 管理面板 (容器端口: 3909)
-    garage-webui-service:
+    # Garage UI 管理与对象浏览面板 (容器端口: 8080)
+    garage-ui-service:
       loadBalancer:
         servers:
-          - url: "http://garage-webui:3909"
+          - url: "http://garage-ui:8080"
         passHostHeader: true
