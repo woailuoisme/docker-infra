@@ -10,9 +10,12 @@ ARG TARGETARCH
 ENV CGO_ENABLED=0
 ENV GOOS=${TARGETOS}
 ENV GOARCH=${TARGETARCH}
+ENV GOPROXY=https://goproxy.cn,https://proxy.golang.org,direct
 
+# crowdsec v1.8.1 引入 jsonschema v0.7.7 与 coraza v3.8 不兼容，固定回 v0.4.6
 RUN xcaddy build \
     --output /usr/bin/caddy \
+    --replace github.com/kaptinlin/jsonschema=github.com/kaptinlin/jsonschema@v0.4.6 \
     --with github.com/caddyserver/transform-encoder \
     --with github.com/mholt/caddy-l4@v0.1.3 \
     --with github.com/caddy-dns/cloudflare@v0.2.4 \
