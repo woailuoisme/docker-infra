@@ -10,7 +10,7 @@
 
 services:
   beszel:
-    image: henrygd/beszel:0.21
+    image: henrygd/beszel:0.22
     container_name: beszel
     restart: unless-stopped
     ports:

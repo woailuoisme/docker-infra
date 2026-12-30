@@ -2,6 +2,39 @@ import { EventEmitter } from 'node:events';
 import { ERROR_CODES, LOCATIONS, config } from './config.js';
 
 /**
+ * 按小数位解析浮点值
+ * @param {number} value 原始数值
+ * @param {number} digits 小数位数
+ */
+const round = (value, digits) => parseFloat(value.toFixed(digits));
+
+/** 设备编号中的城市编码匹配规则 */
+const CITY_PATTERN = /-([A-Z]{2})-/;
+
+/** 指令动作到处理方法的映射 */
+const COMMAND_METHODS = {
+  DISPENSE: 'handleDispense',
+  START_VIDEO: 'handleStartVideo',
+  STOP_VIDEO: 'handleStopVideo',
+  REBOOT: 'handleReboot',
+  LOCK_CHANNEL: 'handleLockChannel',
+  UNLOCK_CHANNEL: 'handleUnlockChannel',
+  SET_CONFIG: 'handleSetConfig'
+};
+
+/**
+ * 按通道前缀生成货道库存表
+ * @param {string} prefix 通道前缀 (M/S)
+ * @param {number} count 货道数量
+ * @param {number} capacity 每道容量
+ */
+function createChannels(prefix, count, capacity) {
+  return Object.fromEntries(
+    Array.from({ length: count }, (_, i) => [`${prefix}-${String(i + 1).padStart(2, '0')}`, capacity])
+  );
+}
+
+/**
  * 冷链便当自动售货机核心领域模型 (IoT Edge State Machine)
  * 职责：维护机身硬件状态、货道库存、温控与传感器读数，处理设备控制指令并触发领域事件。
  */
@@ -11,18 +44,8 @@ export class FrozenMealVendingMachine extends EventEmitter {
     this.deviceNo = deviceNo;
 
     // 货道库存 (48 个便当货道，5 个酱包货道)
-    this.mealChannels = {};
-    for (let i = 1; i <= config.device.channelMealCount; i++) {
-      const channelId = `M-${i.toString().padStart(2, '0')}`;
-      this.mealChannels[channelId] = config.device.channelMealCapacity;
-    }
-
-    this.sauceChannels = {};
-    for (let i = 1; i <= config.device.channelSauceCount; i++) {
-      const channelId = `S-${i.toString().padStart(2, '0')}`;
-      this.sauceChannels[channelId] = config.device.channelSauceCapacity;
-    }
-
+    this.mealChannels = createChannels('M', config.device.channelMealCount, config.device.channelMealCapacity);
+    this.sauceChannels = createChannels('S', config.device.channelSauceCount, config.device.channelSauceCapacity);
     this.lockedChannels = new Set();
 
     // 微波加热单元
@@ -46,6 +69,9 @@ export class FrozenMealVendingMachine extends EventEmitter {
 
     // 指令幂等缓存 (环形滑动窗口，最多保存 100 条)
     this.cmdCache = [];
+
+    // 视频推流自动关闭定时器 (camera_id -> Timeout)
+    this.streams = new Map();
   }
 
   /**
@@ -54,10 +80,8 @@ export class FrozenMealVendingMachine extends EventEmitter {
    * @returns {{ lat: number, lng: number }}
    */
   initLocation(deviceNo) {
-    let baseLoc = LOCATIONS.SH;
-    if (deviceNo.includes('-SZ-')) baseLoc = LOCATIONS.SZ;
-    else if (deviceNo.includes('-HN-')) baseLoc = LOCATIONS.HN;
-    else if (deviceNo.includes('-SH-')) baseLoc = LOCATIONS.SH;
+    const cityCode = CITY_PATTERN.exec(deviceNo)?.[1];
+    const baseLoc = LOCATIONS[cityCode] ?? LOCATIONS.SH;
 
     return {
       lat: baseLoc.lat + (Math.random() - 0.5) * 0.02,
@@ -83,36 +107,18 @@ export class FrozenMealVendingMachine extends EventEmitter {
     this.cmdCache.push(cmd_id);
     if (this.cmdCache.length > 100) this.cmdCache.shift();
 
-    switch (action) {
-      case 'DISPENSE':
-        this.handleDispense(cmd_id, params);
-        break;
-      case 'START_VIDEO':
-        this.handleStartVideo(cmd_id, params);
-        break;
-      case 'STOP_VIDEO':
-        this.handleStopVideo(cmd_id, params);
-        break;
-      case 'REBOOT':
-        this.handleReboot(cmd_id, params);
-        break;
-      case 'LOCK_CHANNEL':
-        this.handleLockChannel(cmd_id, params);
-        break;
-      case 'UNLOCK_CHANNEL':
-        this.handleUnlockChannel(cmd_id, params);
-        break;
-      case 'SET_CONFIG':
-        this.handleSetConfig(cmd_id, params);
-        break;
-      default:
-        this.emit('ack', {
-          cmdId: cmd_id,
-          status: 'rejected',
-          result: null,
-          error: { code: 'E000', message: `Unknown action: ${action}` }
-        });
+    const method = Object.hasOwn(COMMAND_METHODS, action) ? COMMAND_METHODS[action] : null;
+    if (method) {
+      this[method](cmd_id, params);
+      return;
     }
+
+    this.emit('ack', {
+      cmdId: cmd_id,
+      status: 'rejected',
+      result: null,
+      error: { code: 'E000', message: `Unknown action: ${action}` }
+    });
   }
 
   // ==================== 业务动作实现 ====================
@@ -160,7 +166,7 @@ export class FrozenMealVendingMachine extends EventEmitter {
         eventType: 'CHANNEL_JAM',
         data: {
           channel_id: meal_cid,
-          motor_current: parseFloat((Math.random() + 4).toFixed(2)),
+          motor_current: round(Math.random() + 4, 2),
           error_code: 'E103',
           image_url: `https://oss.example.com/${this.deviceNo}/jam_${Date.now()}.jpg`
         }
@@ -182,7 +188,7 @@ export class FrozenMealVendingMachine extends EventEmitter {
           oven_id,
           expected_power: 1100,
           actual_power: Math.floor(Math.random() * 50) + 10,
-          exhaust_temp: parseFloat((22 + Math.random() * 3).toFixed(1))
+          exhaust_temp: round(22 + Math.random() * 3, 1)
         }
       });
       this.emit('ack', {
@@ -222,7 +228,18 @@ export class FrozenMealVendingMachine extends EventEmitter {
     });
   }
 
-  handleStartVideo(cmdId, { camera_id = 'CAM_TOP' } = {}) {
+  /**
+   * 开启视频推流并按 duration 自动关闭 (最大 300 秒)
+   * @param {string} cmdId 指令 ID
+   * @param {{ camera_id?: string, duration?: number }} params 指令参数
+   */
+  handleStartVideo(cmdId, { camera_id = 'CAM_TOP', duration = 120 } = {}) {
+    const seconds = Math.min(Math.max(Number(duration) || 0, 1), 300);
+    clearTimeout(this.streams.get(camera_id));
+    const timer = setTimeout(() => this.streams.delete(camera_id), seconds * 1000);
+    timer.unref?.();
+    this.streams.set(camera_id, timer);
+
     this.emit('ack', {
       cmdId,
       status: 'success',
@@ -230,7 +247,15 @@ export class FrozenMealVendingMachine extends EventEmitter {
     });
   }
 
+  /**
+   * 停止视频推流并清理自动关闭定时器
+   * @param {string} cmdId 指令 ID
+   * @param {{ camera_id?: string }} params 指令参数
+   */
   handleStopVideo(cmdId, { camera_id = 'CAM_TOP' } = {}) {
+    clearTimeout(this.streams.get(camera_id));
+    this.streams.delete(camera_id);
+
     this.emit('ack', {
       cmdId,
       status: 'success',
@@ -275,6 +300,20 @@ export class FrozenMealVendingMachine extends EventEmitter {
   // ==================== 遥测与环境感知 ====================
 
   /**
+   * 提取遥测摘要供日志输出
+   * @param {object} payload 遥测 Payload
+   * @returns {{ avgTemp: string, rssi: number, doorClosed: boolean }}
+   */
+  summarizeTelemetry(payload) {
+    const temps = payload.environment.freezer_temps;
+    return {
+      avgTemp: (temps.reduce((sum, t) => sum + t, 0) / temps.length).toFixed(1),
+      rssi: payload.connectivity.rssi,
+      doorClosed: payload.system.door_closed
+    };
+  }
+
+  /**
    * 刷新传感器状态并生成标准化遥测数据 Payload
    * @returns {object} MQTT 5.0 协议规范遥测 Payload
    */
@@ -283,11 +322,9 @@ export class FrozenMealVendingMachine extends EventEmitter {
     this.rssi = Math.max(-110, Math.min(-40, this.rssi + Math.floor(Math.random() * 5 - 2)));
 
     // 模拟冷柜温区波动与环境气温
-    this.freezerTemps = this.freezerTemps.map(t =>
-      parseFloat((t + (Math.random() - 0.5) * 0.2).toFixed(2))
-    );
-    this.ambientTemp = parseFloat((25 + Math.random() * 2).toFixed(1));
-    this.vibrationG = parseFloat((Math.random() * 0.05).toFixed(3));
+    this.freezerTemps = this.freezerTemps.map(t => round(t + (Math.random() - 0.5) * 0.2, 2));
+    this.ambientTemp = round(25 + Math.random() * 2, 1);
+    this.vibrationG = round(Math.random() * 0.05, 3);
 
     // 随机模拟温区超温报警
     if (config.simulation.chanceTempOverheat > 0 && Math.random() < config.simulation.chanceTempOverheat) {
@@ -306,7 +343,7 @@ export class FrozenMealVendingMachine extends EventEmitter {
 
     // 随机模拟暴力撞击与破坏
     if (config.simulation.chanceVandalism > 0 && Math.random() < config.simulation.chanceVandalism) {
-      const gForce = parseFloat((Math.random() * 2.5 + 2.5).toFixed(2));
+      const gForce = round(Math.random() * 2.5 + 2.5, 2);
       this.emit('event', {
         eventType: 'VANDALISM_ALERT',
         data: {
@@ -332,8 +369,8 @@ export class FrozenMealVendingMachine extends EventEmitter {
       device_no: this.deviceNo,
       ts: new Date().toISOString(),
       system: {
-        voltage: parseFloat((this.voltage + (Math.random() - 0.5)).toFixed(1)),
-        current: parseFloat((this.current + (Math.random() - 0.5) * 0.2).toFixed(2)),
+        voltage: round(this.voltage + (Math.random() - 0.5), 1),
+        current: round(this.current + (Math.random() - 0.5) * 0.2, 2),
         uptime: this.uptime,
         door_closed: this.doorClosed
       },
@@ -348,8 +385,8 @@ export class FrozenMealVendingMachine extends EventEmitter {
         csq: Math.floor((this.rssi + 113) / 2)
       },
       location: {
-        lat: parseFloat((this.location.lat + (Math.random() - 0.5) * 0.0001).toFixed(6)),
-        lng: parseFloat((this.location.lng + (Math.random() - 0.5) * 0.0001).toFixed(6))
+        lat: round(this.location.lat + (Math.random() - 0.5) * 0.0001, 6),
+        lng: round(this.location.lng + (Math.random() - 0.5) * 0.0001, 6)
       }
     };
   }

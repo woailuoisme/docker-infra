@@ -6,9 +6,11 @@ services:
     environment:
       - BULL_BOARD_REDIS_URL=redis://:${REDIS_PASSWORD}@valkey:6379
     ports:
-      - "3113:3000"
-    depends_on:
-      valkey:
-        condition: service_healthy
+      - "127.0.0.1:3930:3000"
     networks:
       - backend
+
+networks:
+  backend:
+    name: backend
+    external: true

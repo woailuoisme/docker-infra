@@ -1,6 +1,6 @@
 services:
   trailbase:
-    image: trailbase/trailbase:0.38.0
+    image: trailbase/trailbase:0.38.1
     container_name: trailbase
     ports:
       - "4000:4000"

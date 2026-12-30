@@ -9,8 +9,6 @@ services:
     image: simulator
     pull_policy: never
     restart: unless-stopped
-    stdin_open: true
-    tty: true
     env_file:
       - ./.env
     environment:

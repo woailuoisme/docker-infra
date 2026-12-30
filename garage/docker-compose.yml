@@ -32,7 +32,7 @@ services:
       - frontend
 
   garage-ui:
-    image: noooste/garage-ui:v0.15.0
+    image: noooste/garage-ui:v0.15.1
     container_name: garage-ui
     restart: unless-stopped
     security_opt:

@@ -1,12 +1,23 @@
-import chalk from 'chalk';
+import { styleText } from 'node:util';
+
+const useColor = process.env.FORCE_COLOR === '1' || (process.stdout.isTTY && !process.env.NO_COLOR);
+
+/**
+ * 按终端能力输出 ANSI 样式文本
+ * @param {string|string[]} format 样式名
+ * @param {string} text 文本
+ */
+export function color(format, text) {
+  return useColor ? styleText(format, text) : text;
+}
 
 const LEVEL_STYLES = {
-  info: tag => chalk.green.bold(tag),
-  warn: tag => chalk.yellow.bold(tag),
-  error: tag => chalk.red.bold(tag),
-  cmd: tag => chalk.cyan.bold(tag),
-  event: tag => chalk.magenta.bold(tag),
-  init: tag => chalk.bgCyan.black.bold(` ${tag} `)
+  info: tag => color(['green', 'bold'], tag),
+  warn: tag => color(['yellow', 'bold'], tag),
+  error: tag => color(['red', 'bold'], tag),
+  cmd: tag => color(['cyan', 'bold'], tag),
+  event: tag => color(['magenta', 'bold'], tag),
+  init: tag => color(['bgCyan', 'black', 'bold'], ` ${tag} `)
 };
 
 /**
@@ -18,8 +29,8 @@ const LEVEL_STYLES = {
 export function log(level, tag, message) {
   const now = new Date();
   const dateStr = now.toLocaleString('zh-CN', { hour12: false }).replace(/\//g, '-');
-  const timestamp = chalk.gray(`[${dateStr}]`);
-  const colorizer = LEVEL_STYLES[level] || (t => chalk.white(t));
+  const timestamp = color('gray', `[${dateStr}]`);
+  const colorizer = LEVEL_STYLES[level] || (t => color('white', t));
 
   console.log(`${timestamp} ${colorizer(tag)} ${message}`);
 }

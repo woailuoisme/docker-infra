@@ -1,6 +1,6 @@
 services:
   pocketbase:
-    image: ghcr.io/muchobien/pocketbase:0.43
+    image: ghcr.io/muchobien/pocketbase:0.44
     container_name: pocketbase
     restart: unless-stopped
     environment:

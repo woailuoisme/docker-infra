@@ -18,6 +18,8 @@ export class VendingMqttClient {
     this.maxReconnects = config.mqtt.maxReconnects;
 
     this.client = null;
+    // 离线缓存 (FIFO，最多 500 条)，重连后补发
+    this.backfill = [];
     this.bindMachineEvents();
     this.connect();
   }
@@ -26,13 +28,8 @@ export class VendingMqttClient {
    * 监听 Machine 触发的领域事件，并转化为 MQTT 消息对外发布
    */
   bindMachineEvents() {
-    this.machine.on('ack', ({ cmdId, status, result, error }) => {
-      this.sendAck(cmdId, status, result, error);
-    });
-
-    this.machine.on('event', ({ eventType, data }) => {
-      this.sendEvent(eventType, data);
-    });
+    this.machine.on('ack', payload => this.sendAck(payload.cmdId, payload.status, payload.result, payload.error));
+    this.machine.on('event', ({ eventType, data }) => this.sendEvent(eventType, data));
   }
 
   /**
@@ -66,13 +63,15 @@ export class VendingMqttClient {
     log('init', '[INIT]', `[${this.deviceNo}] Attempting to connect to mqtt://${host}:${port}...`);
     this.client = mqtt.connect(`mqtt://${host}:${port}`, options);
 
-    this.setupClientHandlers(host, port);
+    this.setupClientHandlers();
   }
 
   /**
    * 注册 MQTT 客户端网络事件回调
    */
-  setupClientHandlers(host, port) {
+  setupClientHandlers() {
+    const { host, port } = config.mqtt;
+
     this.client.on('connect', connack => {
       this.reconnectCount = 0;
       const { lat, lng } = this.machine.location;
@@ -91,8 +90,9 @@ export class VendingMqttClient {
         }
       });
 
-      // 发布上线在线状态
+      // 发布上线在线状态并补发离线缓存
       this.publishStatus('online');
+      this.flushBackfill();
     });
 
     this.client.on('reconnect', () => {
@@ -122,9 +122,7 @@ export class VendingMqttClient {
       }
     });
 
-    this.client.on('message', (_topic, message) => {
-      this.handleIncomingMessage(message);
-    });
+    this.client.on('message', (_topic, message) => this.handleIncomingMessage(message));
   }
 
   /**
@@ -133,8 +131,7 @@ export class VendingMqttClient {
    */
   handleIncomingMessage(message) {
     try {
-      const payload = JSON.parse(message.toString());
-      const { cmd_id, action, params = {} } = payload;
+      const { cmd_id, action, params = {} } = JSON.parse(message.toString());
       log('cmd', '[CMD]', `[${this.deviceNo}] Received: ${action} (cmd_id: ${cmd_id})`);
 
       this.machine.executeCommand({ cmd_id, action, params });
@@ -143,15 +140,51 @@ export class VendingMqttClient {
     }
   }
 
+  /**
+   * 发布消息到设备子 Topic，未连接时跳过
+   * @param {string} suffix Topic 后缀
+   * @param {object} payload
+   * @param {object} options
+   * @returns {boolean} 是否已发送
+   */
+  publish(suffix, payload, options) {
+    if (!this.client?.connected) return false;
+    this.client.publish(`${this.baseTopic}/${suffix}`, JSON.stringify(payload), options);
+    return true;
+  }
+
+  /**
+   * 离线缓存消息 (FIFO，最多 500 条)
+   * @param {object} payload 消息体
+   * @param {object} options 发布选项
+   */
+  queueBackfill(payload, options) {
+    if (this.backfill.length >= 500) this.backfill.shift();
+    this.backfill.push({ payload, options });
+  }
+
+  /**
+   * 重连后按 FIFO 补发离线消息，并标记 backfill=true
+   */
+  flushBackfill() {
+    while (this.backfill.length) {
+      const { payload, options } = this.backfill.shift();
+      const properties = {
+        ...options.properties,
+        userProperties: { ...options.properties?.userProperties, backfill: 'true' }
+      };
+      this.client.publish(`${this.baseTopic}/events`, JSON.stringify(payload), { ...options, properties });
+    }
+  }
+
   // ==================== 消息发布方法 ====================
 
   /**
-   * 发布遥测数据 (QoS 0)
+   * 发布遥测数据 (QoS 0)，离线时缓存等待补发
    * @param {object} payload
+   * @returns {boolean} 是否实时发送
    */
   publishTelemetry(payload) {
-    if (!this.client?.connected) return;
-
     const options = {
       qos: 0,
       properties: {
@@ -160,17 +193,18 @@ export class VendingMqttClient {
       }
     };
 
-    this.client.publish(`${this.baseTopic}/telemetry`, JSON.stringify(payload), options);
+    if (this.publish('telemetry', payload, options)) return true;
+    this.queueBackfill(payload, options);
+    return false;
   }
 
   /**
-   * 发布设备业务事件 (QoS 1)
+   * 发布设备业务事件 (QoS 1)，离线时缓存等待补发
    * @param {string} eventType
    * @param {object} data
+   * @returns {boolean} 是否实时发送
    */
   sendEvent(eventType, data) {
-    if (!this.client?.connected) return;
-
     const payload = {
       event_type: eventType,
       data,
@@ -186,8 +220,13 @@ export class VendingMqttClient {
       }
     };
 
-    this.client.publish(`${this.baseTopic}/events`, JSON.stringify(payload), options);
+    if (!this.publish('events', payload, options)) {
+      this.queueBackfill(payload, options);
+      return false;
+    }
+
     log('event', '[EVENT]', `[${this.deviceNo}] ${eventType}`);
+    return true;
   }
 
   /**
@@ -198,11 +237,10 @@ export class VendingMqttClient {
    * @param {object|null} error
    */
   sendAck(cmdId, status, result = null, error = null) {
-    if (!this.client?.connected) return;
-
     const payload = { cmd_id: cmdId, status, result, error };
-    this.client.publish(`${this.baseTopic}/commands/ack`, JSON.stringify(payload), { qos: 1 });
-    log('cmd', '[ACK]', `[${this.deviceNo}] ${cmdId} -> ${status}`);
+    if (this.publish('commands/ack', payload, { qos: 1 })) {
+      log('cmd', '[ACK]', `[${this.deviceNo}] ${cmdId} -> ${status}`);
+    }
   }
 
   /**
@@ -210,26 +248,25 @@ export class VendingMqttClient {
    * @param {'online'|'offline'} status
    */
   publishStatus(status) {
-    if (!this.client?.connected) return;
-
-    const payload = {
-      status,
-      device_no: this.deviceNo,
-      firmware: config.device.firmware,
-      hardware: config.device.hardware,
-      ts: Math.floor(Date.now() / 1000)
-    };
-
-    this.client.publish(`${this.baseTopic}/status`, JSON.stringify(payload), { qos: 1, retain: true });
+    this.publish(
+      'status',
+      {
+        status,
+        device_no: this.deviceNo,
+        firmware: config.device.firmware,
+        hardware: config.device.hardware,
+        ts: Math.floor(Date.now() / 1000)
+      },
+      { qos: 1, retain: true }
+    );
   }
 
   /**
    * 优雅关闭连接
    */
   close() {
-    if (this.client) {
-      this.publishStatus('offline');
-      this.client.end();
-    }
+    if (!this.client) return;
+    this.publishStatus('offline');
+    this.client.end();
   }
 }

@@ -1,17 +1,15 @@
 {
   "name": "iot-simulator",
   "version": "1.0.0",
-  "description": "Vending Machine IoT Simulator in Node.js",
+  "description": "Vending Machine IoT Simulator in Bun",
   "type": "module",
   "main": "src/index.js",
   "scripts": {
-    "start": "node src/index.js",
-    "dev": "node --watch src/index.js"
+    "build": "bun build.js",
+    "start": "bun src/index.js",
+    "dev": "bun --watch src/index.js"
   },
   "dependencies": {
-    "@faker-js/faker": "^10.6.0",
-    "chalk": "^6.0.1",
-    "dotenv": "^18.0.10",
-    "mqtt": "^5.17.0"
+    "mqtt": "^5.18.1"
   }
 }

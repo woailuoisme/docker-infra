@@ -1,6 +1,6 @@
 services:
   qdrant:
-    image: qdrant/qdrant:v1.20
+    image: qdrant/qdrant:v1.21
     container_name: qdrant
     restart: always
     ports:

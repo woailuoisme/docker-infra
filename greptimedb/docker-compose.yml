@@ -1,6 +1,6 @@
 services:
   greptimedb:
-    image: greptime/greptimedb:v1.3.2
+    image: greptime/greptimedb:v1.3.3
     container_name: greptimedb
     restart: unless-stopped
     command:

@@ -9,7 +9,7 @@
 
 services:
   beszel-agent:
-    image: henrygd/beszel-agent:0.21
+    image: henrygd/beszel-agent:0.22
     container_name: beszel-agent
     restart: unless-stopped
     network_mode: host

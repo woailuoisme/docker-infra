@@ -1,5 +1,3 @@
-import 'dotenv/config';
-
 // 错误码统一定义
 export const ERROR_CODES = {
   E101: '货道库存为空',
@@ -26,24 +24,38 @@ export const DEFAULT_DEVICES = [
   'VM-HN-001', 'VM-HN-002', 'VM-HN-003'
 ].join(',');
 
+/**
+ * 读取整数环境变量
+ * @param {string} key 环境变量名
+ * @param {number} fallback 缺省值
+ */
+const intEnv = (key, fallback) => parseInt(Bun.env[key], 10) || fallback;
+
+/**
+ * 读取浮点环境变量
+ * @param {string} key 环境变量名
+ * @param {number} fallback 缺省值
+ */
+const floatEnv = (key, fallback) => parseFloat(Bun.env[key]) || fallback;
+
 // 运行时环境配置
 export const config = {
   mqtt: {
-    host: process.env.MQTT_HOST || 'localhost',
-    port: parseInt(process.env.MQTT_PORT, 10) || 1883,
-    username: process.env.MQTT_USERNAME || '',
-    password: process.env.MQTT_PASSWORD || '',
-    maxReconnects: parseInt(process.env.MQTT_MAX_RECONNECTS, 10) || 10
+    host: Bun.env.MQTT_HOST || 'localhost',
+    port: intEnv('MQTT_PORT', 1883),
+    username: Bun.env.MQTT_USERNAME || '',
+    password: Bun.env.MQTT_PASSWORD || '',
+    maxReconnects: intEnv('MQTT_MAX_RECONNECTS', 10)
   },
   simulation: {
-    devices: (process.env.DEVICE_NO || DEFAULT_DEVICES)
+    devices: (Bun.env.DEVICE_NO || DEFAULT_DEVICES)
       .split(',')
       .map(s => s.trim())
       .filter(Boolean),
-    reportInterval: parseInt(process.env.REPORT_INTERVAL, 10) || 10000,
-    chanceTempOverheat: parseFloat(process.env.EVENT_CHANCE_TEMP_OVERHEAT) || 0,
-    chanceVandalism: parseFloat(process.env.EVENT_CHANCE_VANDALISM) || 0,
-    chanceDoor: parseFloat(process.env.EVENT_CHANCE_DOOR) || 0
+    reportInterval: intEnv('REPORT_INTERVAL', 10000),
+    chanceTempOverheat: floatEnv('EVENT_CHANCE_TEMP_OVERHEAT', 0),
+    chanceVandalism: floatEnv('EVENT_CHANCE_VANDALISM', 0),
+    chanceDoor: floatEnv('EVENT_CHANCE_DOOR', 0)
   },
   device: {
     firmware: '5.0.1',

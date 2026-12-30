@@ -9,7 +9,7 @@
 
 services:
   atuin:
-    image: ghcr.io/atuinsh/atuin:18.28
+    image: ghcr.io/atuinsh/atuin:18.29
     container_name: atuin
     restart: unless-stopped
     command: start
